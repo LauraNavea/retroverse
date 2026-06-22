@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>RetroVerse</title>
+
+<style>
+
+body{
+font-family:Arial,sans-serif;
+margin:0;
+background:#f4f4f4;
+}
+
+header{
+background:#222;
+color:white;
+padding:20px;
+text-align:center;
+}
+
+header h1{
+margin:0;
+}
+
+header p{
+margin-top:10px;
+}
+
+nav{
+background:#444;
+padding:10px;
+text-align:center;
+}
+
+nav button{
+margin:5px;
+padding:10px;
+border:none;
+cursor:pointer;
+}
+
+.busqueda{
+text-align:center;
+margin:20px;
+}
+
+.busqueda input{
+padding:10px;
+width:300px;
+}
+
+.container{
+width:90%;
+margin:auto;
+}
+
+.productos{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:20px;
+margin-bottom:30px;
+}
+
+.card{
+background:white;
+padding:15px;
+border-radius:10px;
+box-shadow:0 0 5px gray;
+}
+
+.card img{
+width:100%;
+height:180px;
+object-fit:cover;
+border-radius:8px;
+}
+
+.card h3{
+margin:10px 0;
+}
+
+.card button{
+margin-top:5px;
+padding:10px;
+width:100%;
+cursor:pointer;
+}
+
+#carrito{
+position:fixed;
+top:10px;
+right:10px;
+background:gold;
+padding:10px;
+border-radius:8px;
+font-weight:bold;
+}
+
+footer{
+background:#222;
+color:white;
+text-align:center;
+padding:15px;
+}
+
+.modal{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.7);
+}
+
+.modal-content{
+background:white;
+width:80%;
+max-width:600px;
+margin:50px auto;
+padding:20px;
+border-radius:10px;
+}
+
+.close{
+float:right;
+cursor:pointer;
+font-size:24px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+<h1>RetroVerse</h1>
+
+<p>
+Marketplace especializado en objetos vintage,
+coleccionables y tecnología retro.
+</p>
+
+</header>
+
+<div id="carrito">
+
+🛒 Carrito:
+<span id="cantidad">0</span>
+
+<br><br>
+
+<button onclick="abrirCompra()">
+Confirmar Compra
+</button>
+
+</div>
+
+<nav>
+
+<button onclick="filtrar('Todos')">Todos</button>
+
+<button onclick="filtrar('Consola')">
+Consolas Retro
+</button>
+
+<button onclick="filtrar('Videojuego')">
+Videojuegos Clásicos
+</button>
+
+<button onclick="filtrar('Audio')">
+Audio Vintage
+</button>
+
+<button onclick="filtrar('Computadora')">
+Computadoras Antiguas
+</button>
+
+<button onclick="filtrar('Coleccion')">
+Colección
+</button>
+
+</nav>
+
+<div class="busqueda">
+
+<input
+type="text"
+id="buscar"
+placeholder="Buscar artículo..."
+>
+
+<button onclick="buscarArticulo()">
+Buscar
+</button>
+
+</div>
+
+<div class="container">
+
+<h2>Publicaciones Recomendadas</h2>
+
+<div class="productos" id="productos"></div>
+
+</div>
+
+<div id="modal" class="modal">
+
+<div class="modal-content">
+
+<span class="close"
+onclick="cerrarModal()">
+×
+</span>
+
+<div id="detalleProducto"></div>
+
+</div>
+
+</div>
+
+<div id="modalCompra" class="modal">
+
+<div class="modal-content">
+
+<span
+class="close"
+onclick="cerrarCompra()">
+×
+</span>
+
+<div id="contenidoCompra">
+
+<h2>Confirmar Compra</h2>
+
+<label>Método de Pago:</label>
+
+<br><br>
+
+<select
+id="metodoPago"
+onchange="mostrarCamposPago()">
+
+<option value="">
+Seleccione una opción
+</option>
+
+<option value="credito">
+Tarjeta de Crédito
+</option>
+
+<option value="debito">
+Tarjeta de Débito
+</option>
+
+<option value="transferencia">
+Transferencia Bancaria
+</option>
+
+<option value="mercadopago">
+Mercado Pago
+</option>
+
+</select>
+
+<br><br>
+
+<div id="camposPago"></div>
+
+<br>
+
+<button onclick="confirmarCompra()">
+Finalizar Compra
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<footer>
+
+RetroVerse © 2025
+
+</footer>
+
+<script>
+
+let carrito = 0;
+
+const productos = [
+
+{
+codigo:"RV001",
+nombre:"Nintendo NES",
+categoria:"Consola",
+marca:"Nintendo",
+anio:1985,
+estado:"Excelente",
+precio:350000,
+vendedor:"Carlos Retro",
+intercambio:true,
+descripcion:
+"Consola clásica de Nintendo en excelente estado.",
+imagen:
+"img/nes.jpg"
+},
+
+{
+codigo:"RV002",
+nombre:"Sega Genesis",
+categoria:"Consola",
+marca:"Sega",
+anio:1988,
+estado:"Bueno",
+precio:280000,
+vendedor:"RetroGames",
+intercambio:false,
+descripcion:
+"Consola histórica de Sega.",
+imagen:
+"img/sega.jpg"
+},
+
+{
+codigo:"RV003",
+nombre:"Walkman Sony",
+categoria:"Audio",
+marca:"Sony",
+anio:1983,
+estado:"Excelente",
+precio:150000,
+vendedor:"Vintage Store",
+intercambio:true,
+descripcion:
+"Walkman original de colección.",
+imagen:
+"img/walkman.jpg"
+},
+
+{
+codigo:"RV004",
+nombre:"Commodore 64",
+categoria:"Computadora",
+marca:"Commodore",
+anio:1982,
+estado:"Bueno",
+precio:420000,
+vendedor:"Retro PC",
+intercambio:false,
+descripcion:
+"Computadora histórica muy buscada.",
+imagen:
+"img/commodore.jpg"
+},
+
+{
+codigo:"RV005",
+nombre:"Game Boy Classic",
+categoria:"Videojuego",
+marca:"Nintendo",
+anio:1989,
+estado:"Excelente",
+precio:220000,
+vendedor:"Retro World",
+intercambio:true,
+descripcion:
+"Consola portátil clásica.",
+imagen:
+"img/gameboy.jpg"
+}
+
+];
+
+function mostrar(lista){
+
+const contenedor =
+document.getElementById("productos");
+
+contenedor.innerHTML="";
+
+lista.forEach(p=>{
+
+contenedor.innerHTML += `
+
+<div class="card">
+
+<img src="${p.imagen}">
+
+<h3>${p.nombre}</h3>
+
+<p><b>Código:</b> ${p.codigo}</p>
+
+<p><b>Marca:</b> ${p.marca}</p>
+
+<p><b>Precio:</b> $${p.precio}</p>
+
+<button onclick="verDetalle('${p.codigo}')">
+Ver Producto
+</button>
+
+<button onclick="agregarCarrito()">
+Agregar al Carrito
+</button>
+
+</div>
+
+`;
+
+});
+
+}
+
+function verDetalle(codigo){
+
+const p =
+productos.find(
+x=>x.codigo===codigo
+);
+
+document.getElementById(
+"detalleProducto"
+).innerHTML = `
+
+<h2>${p.nombre}</h2>
+
+<img
+src="${p.imagen}"
+width="100%"
+>
+
+<p>
+<b>Código:</b> ${p.codigo}
+</p>
+
+<p>
+<b>Descripción:</b>
+${p.descripcion}
+</p>
+
+<p>
+<b>Marca:</b>
+${p.marca}
+</p>
+
+<p>
+<b>Año:</b>
+${p.anio}
+</p>
+
+<p>
+<b>Estado:</b>
+${p.estado}
+</p>
+
+<p>
+<b>Precio:</b>
+$${p.precio}
+</p>
+
+<p>
+<b>Vendedor:</b>
+${p.vendedor}
+</p>
+
+<p>
+<b>Intercambio:</b>
+${p.intercambio ? "Sí" : "No"}
+</p>
+
+<button onclick="agregarCarrito()">
+Agregar al Carrito
+</button>
+
+${
+p.intercambio
+?
+'<button onclick="alert(\'Solicitud de intercambio enviada\')">Solicitar Intercambio</button>'
+:
+''
+}
+
+`;
+
+document.getElementById(
+"modal"
+).style.display="block";
+
+}
+
+function cerrarModal(){
+
+document.getElementById(
+"modal"
+).style.display="none";
+
+}
+
+function agregarCarrito(){
+
+carrito++;
+
+document.getElementById(
+"cantidad"
+).textContent=carrito;
+
+}
+
+function filtrar(cat){
+
+if(cat==="Todos"){
+
+mostrar(productos);
+
+return;
+
+}
+
+const lista =
+productos.filter(
+p=>p.categoria===cat
+);
+
+mostrar(lista);
+
+}
+
+function buscarArticulo(){
+
+const texto =
+document.getElementById(
+"buscar"
+).value.toLowerCase();
+
+const lista =
+productos.filter(
+p=>p.nombre.toLowerCase()
+.includes(texto)
+);
+
+mostrar(lista);
+
+}
+
+mostrar(productos);
+
+function abrirCompra(){
+
+if(carrito === 0){
+
+alert(
+"Debe agregar al menos un producto al carrito."
+);
+
+return;
+
+}
+
+document.getElementById(
+"modalCompra"
+).style.display = "block";
+
+}
+
+function cerrarCompra(){
+
+document.getElementById(
+"modalCompra"
+).style.display = "none";
+
+}
+
+function mostrarCamposPago(){
+
+const metodo =
+document.getElementById(
+"metodoPago"
+).value;
+
+let html = "";
+
+if(
+metodo === "credito" ||
+metodo === "debito"
+){
+
+html = `
+
+<label>Número de Tarjeta</label>
+<br>
+<input
+type="text"
+id="numeroTarjeta">
+
+<br><br>
+
+<label>Titular</label>
+<br>
+<input
+type="text"
+id="titular">
+
+<br><br>
+
+<label>Vencimiento</label>
+<br>
+<input
+type="month"
+id="vencimiento">
+
+<br><br>
+
+<label>CVV</label>
+<br>
+<input
+type="text"
+id="cvv">
+
+`;
+
+}
+
+else if(
+metodo === "transferencia"
+){
+
+html = `
+
+<label>Alias o CBU</label>
+<br>
+
+<input
+type="text"
+id="alias">
+
+`;
+
+}
+
+else if(
+metodo === "mercadopago"
+){
+
+html = `
+
+<label>Email de Mercado Pago</label>
+<br>
+
+<input
+type="email"
+id="emailMP">
+
+`;
+
+}
+
+document.getElementById(
+"camposPago"
+).innerHTML = html;
+
+}
+
+function confirmarCompra(){
+
+const metodo =
+document.getElementById(
+"metodoPago"
+).value;
+
+if(metodo === ""){
+
+alert(
+"Seleccione un método de pago."
+);
+
+return;
+
+}
+
+const numeroPedido =
+"RV-" +
+Math.floor(
+1000 + Math.random()*9000
+);
+
+document.getElementById(
+"contenidoCompra"
+).innerHTML = `
+
+<h2>Compra Confirmada</h2>
+
+<p>
+<b>Número de Pedido:</b>
+${numeroPedido}
+</p>
+
+<p>
+<b>Método de Pago:</b>
+${document.getElementById("metodoPago").options[
+document.getElementById("metodoPago").selectedIndex
+].text}
+</p>
+
+<p>
+<b>Estado del Pedido:</b>
+Pendiente
+</p>
+
+<p>
+Gracias por comprar en RetroVerse.
+</p>
+
+`;
+
+carrito = 0;
+
+document.getElementById(
+"cantidad"
+).textContent = carrito;
+
+}
+
+</script>
+
+</body>
+</html>
